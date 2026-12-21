@@ -8,16 +8,22 @@ import {
   ScrollView,
   Pressable,
 } from 'react-native';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { addCartItem } from '../store/cartSlice';
 
 const ProductDetailsScreen = () => {
   const product = useSelector((state) => state.products.selectedProduct);
+  const dispatch = useDispatch();
 
   const { width } = useWindowDimensions();
 
   const addToCart = () => {
-    console.warn('add to cart');
+    dispatch(addCartItem({ product }));
   };
+
+  if (!product) {
+    return null;
+  }
 
   return (
     <View style={{ flex: 1 }}>

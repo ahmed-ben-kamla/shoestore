@@ -1,33 +1,59 @@
-import { FlatList, View, StyleSheet, Text, Pressable } from 'react-native';
-import cart from '../data/cart';
+import { FlatList, View, StyleSheet, Text, Pressable, Alert } from 'react-native';
+import { useSelector, useDispatch } from 'react-redux';
 import CartListItem from '../components/CartListItem';
+import {
+  clearCart,
+  selectSubtotal,
+  selectDeliveryPrice,
+  selectTotal,
+} from '../store/cartSlice';
 
-const ShoppingCartTotals = () => (
-  <View style={styles.totalsContainer}>
-    <View style={styles.row}>
-      <Text style={styles.text}>Subtotal</Text>
-      <Text style={styles.text}>410.00 US$</Text>
+const ShoppingCartTotals = () => {
+  const subtotal = useSelector(selectSubtotal);
+  const deliveryPrice = useSelector(selectDeliveryPrice);
+  const total = useSelector(selectTotal);
+
+  return (
+    <View style={styles.totalsContainer}>
+      <View style={styles.row}>
+        <Text style={styles.text}>Subtotal</Text>
+        <Text style={styles.text}>{subtotal.toFixed(2)} US$</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.text}>Delivery</Text>
+        <Text style={styles.text}>{deliveryPrice.toFixed(2)} US$</Text>
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.textBold}>Total</Text>
+        <Text style={styles.textBold}>{total.toFixed(2)} US$</Text>
+      </View>
     </View>
-    <View style={styles.row}>
-      <Text style={styles.text}>Delivery</Text>
-      <Text style={styles.text}>10.00 US$</Text>
-    </View>
-    <View style={styles.row}>
-      <Text style={styles.textBold}>Total</Text>
-      <Text style={styles.textBold}>420.00 US$</Text>
-    </View>
-  </View>
-);
+  );
+};
 
 const ShoppingCart = () => {
+  const cartItems = useSelector((state) => state.cart.items);
+  const dispatch = useDispatch();
+
+  const checkout = () => {
+    if (cartItems.length === 0) return;
+    Alert.alert('Commande confirmée', 'Merci pour votre achat !');
+    dispatch(clearCart());
+  };
+
   return (
     <>
       <FlatList
-        data={cart}
+        data={cartItems}
+        keyExtractor={(item) => item.product.id}
         renderItem={({ item }) => <CartListItem cartItem={item} />}
+        ListEmptyComponent={
+          <Text style={styles.empty}>Votre panier est vide.</Text>
+        }
         ListFooterComponent={ShoppingCartTotals}
+        contentContainerStyle={{ paddingBottom: 120 }}
       />
-      <Pressable style={styles.button}>
+      <Pressable onPress={checkout} style={styles.button}>
         <Text style={styles.buttonText}>Checkout</Text>
       </Pressable>
     </>
@@ -35,6 +61,12 @@ const ShoppingCart = () => {
 };
 
 const styles = StyleSheet.create({
+  empty: {
+    textAlign: 'center',
+    marginTop: 40,
+    fontSize: 16,
+    color: 'gray',
+  },
   totalsContainer: {
     margin: 20,
     paddingTop: 10,
