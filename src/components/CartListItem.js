@@ -1,9 +1,17 @@
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { useDispatch } from 'react-redux';
+import { changeQuantity } from '../store/cartSlice';
 
 const CartListItem = ({ cartItem }) => {
-  const increaseQuantity = () => {};
-  const decreaseQuantity = () => {};
+  const dispatch = useDispatch();
+
+  const increaseQuantity = () => {
+    dispatch(changeQuantity({ productId: cartItem.product.id, amount: 1 }));
+  };
+  const decreaseQuantity = () => {
+    dispatch(changeQuantity({ productId: cartItem.product.id, amount: -1 }));
+  };
 
   return (
     <View style={styles.container}>
